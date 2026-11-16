@@ -16,7 +16,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initImagePlaceholders();
   initTypingEffect();
-  initTabs();
+  initProjectExplorer();
   initScrollReveal();
   initTimelineProgress();
   initDetailModal();
@@ -92,35 +92,121 @@ function initTypingEffect() {
 
 
 /* --------------------------------------------------------------------------
-   3. Project / event tabs
-   Each .tab button has data-tab="<grid id>". Switching replays the card
-   entrance animation with a small stagger.
+   3. Project / event explorer
+   This keeps the portfolio framework-free while applying React ideas:
+   state, props, functional components, list rendering and conditional UI.
    -------------------------------------------------------------------------- */
-function initTabs() {
+function initProjectExplorer() {
   const tabs = document.querySelectorAll('.tab');
   const grids = document.querySelectorAll('.grid');
+  const searchInput = document.getElementById('projectSearch');
+  const resetButton = document.getElementById('filterReset');
+  const tagFilters = document.getElementById('tagFilters');
+  const status = document.getElementById('filterStatus');
+  if (!tabs.length || !grids.length || !searchInput || !resetButton || !tagFilters || !status) return;
+
+  const initialTab = document.querySelector('.tab.active');
+  const state = {
+    activeTab: initialTab ? initialTab.dataset.tab : tabs[0].dataset.tab,
+    query: '',
+    tag: 'all'
+  };
+
+  const createTagButton = (tag, selected) => {
+    const button = document.createElement('button');
+    button.className = 'tag-filter';
+    button.type = 'button';
+    button.textContent = tag === 'all' ? 'All skills' : tag;
+    button.dataset.tag = tag;
+    button.setAttribute('aria-pressed', String(selected));
+    if (selected) button.classList.add('selected');
+    return button;
+  };
+
+  const allTags = [...document.querySelectorAll('.tags span')]
+    .map((tag) => tag.textContent.trim())
+    .filter(Boolean);
+  [...new Set(allTags)].sort().forEach((tag) => {
+    tagFilters.appendChild(createTagButton(tag, false));
+  });
+  tagFilters.prepend(createTagButton('all', true));
+
+  const render = () => {
+    tabs.forEach((tab) => {
+      const selected = tab.dataset.tab === state.activeTab;
+      tab.classList.toggle('active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+    });
+
+    grids.forEach((grid) => { grid.hidden = grid.id !== state.activeTab; });
+    const activeGrid = document.getElementById(state.activeTab);
+    const cards = [...activeGrid.querySelectorAll('.item')];
+    const query = state.query.toLowerCase();
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const searchableText = card.textContent.toLowerCase();
+      const matchesQuery = !query || searchableText.includes(query);
+      const matchesTag = state.tag === 'all' || searchableText.includes(state.tag.toLowerCase());
+      const visible = matchesQuery && matchesTag;
+      card.hidden = !visible;
+      if (visible) visibleCount++;
+    });
+
+    let emptyState = activeGrid.querySelector('.empty-state');
+    if (visibleCount === 0) {
+      if (!emptyState) {
+        emptyState = document.createElement('p');
+        emptyState.className = 'empty-state';
+        activeGrid.appendChild(emptyState);
+      }
+      emptyState.textContent = 'No matching work found. Try another search or clear the filters.';
+    } else if (emptyState) {
+      emptyState.remove();
+    }
+
+    tagFilters.querySelectorAll('.tag-filter').forEach((button) => {
+      const selected = button.dataset.tag === state.tag;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    status.textContent = `showing ${visibleCount} of ${cards.length} ${cards.length === 1 ? 'entry' : 'entries'}`;
+  };
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      tabs.forEach((t) => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      grids.forEach((g) => { g.hidden = true; });
-
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-
-      const grid = document.getElementById(tab.dataset.tab);
-      grid.hidden = false;
-
-      grid.querySelectorAll('.item').forEach((card, i) => {
+      state.activeTab = tab.dataset.tab;
+      render();
+      const grid = document.getElementById(state.activeTab);
+      grid.querySelectorAll('.item:not([hidden])').forEach((card, i) => {
         card.style.animation = 'none';
-        void card.offsetWidth; // force reflow so the animation restarts
+        void card.offsetWidth;
         card.style.animation = `pop .5s ease ${i * 0.05}s both`;
       });
     });
   });
+
+  searchInput.addEventListener('input', (event) => {
+    state.query = event.target.value.trim();
+    render();
+  });
+
+  tagFilters.addEventListener('click', (event) => {
+    const button = event.target.closest('.tag-filter');
+    if (!button) return;
+    state.tag = button.dataset.tag;
+    render();
+  });
+
+  resetButton.addEventListener('click', () => {
+    state.query = '';
+    state.tag = 'all';
+    searchInput.value = '';
+    render();
+    searchInput.focus();
+  });
+
+  render();
 }
 
 

@@ -19,6 +19,7 @@
     <li><a href="#home" class="brand">root@charmine:~</a></li>
     <li><a href="#contact">./Contact</a></li>
     <li><a href="assets/resume.pdf" target="_blank">./Resume</a></li>
+    <li><a href="changes.html">./Changes</a></li>
   </ul>
 </nav>
 
@@ -123,6 +124,16 @@
       <button class="tab active" role="tab" aria-selected="true" aria-controls="t-projects" data-tab="t-projects">Projects</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="t-contributed" data-tab="t-contributed">Events Contributed</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="t-attended" data-tab="t-attended">Events Attended</button>
+    </div>
+
+    <div class="project-explorer reveal">
+      <label class="filter-search" for="projectSearch">search projects and events</label>
+      <div class="filter-row">
+        <input id="projectSearch" type="search" placeholder="try: Python, cloud, or CTF" autocomplete="off">
+        <button class="filter-reset" id="filterReset" type="button">Clear filters</button>
+      </div>
+      <div class="tag-filters" id="tagFilters" role="group" aria-label="Filter by skill"></div>
+      <p class="filter-status" id="filterStatus" role="status" aria-live="polite"></p>
     </div>
 
     <div class="proj-layout">
