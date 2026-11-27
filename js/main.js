@@ -9,6 +9,8 @@
    5. Timeline progress    – fills the centre line of the timeline on scroll
    6. Detail modal         – pop-up with image gallery + text for each card,
                              content comes from js/projects-data.js
+   7. Contact form         – controlled-form pattern: one state object,
+                             one change handler, validation, live char count
    ========================================================================== */
 
 'use strict';
@@ -20,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollReveal();
   initTimelineProgress();
   initDetailModal();
+  initContactForm();
 });
 
 
@@ -373,4 +376,149 @@ function initDetailModal() {
       }
     });
   });
+}
+
+
+/* --------------------------------------------------------------------------
+   7. Contact form
+   Uses the same ideas as a React controlled form:
+   - `form` is the single source of truth for every field
+   - ONE handleChange() updates the right field using e.target.name
+   - checkboxes use e.target.checked, everything else e.target.value
+   - errors are stored in an object keyed by field name
+   - render() redraws errors, char count and the button from that state
+   This is a static site with no server, so a valid submit opens the
+   visitor's email app with the message pre-filled (mailto:).
+   -------------------------------------------------------------------------- */
+function initContactForm() {
+  const formEl = document.getElementById('contactForm');
+  if (!formEl) return;
+
+  const TO_EMAIL = 'yangkaijing2408@gmail.com';
+  const MAX_MESSAGE = 500;
+  const EMAIL_RE = /^\S+@\S+\.\S+$/;
+  const REQUIRED = ['name', 'email', 'reason', 'message', 'consent'];
+
+  const INITIAL = { name: '', email: '', reason: '', source: '', message: '', consent: false };
+  let form = { ...INITIAL };   // single source of truth
+  let touched = {};            // only show a field's error after the user has used it
+
+  const el = {
+    submit: document.getElementById('cfSubmit'),
+    hint: document.getElementById('cfHint'),
+    count: document.getElementById('cfCount'),
+    message: document.getElementById('cfMessage'),
+    success: document.getElementById('cfSuccess'),
+    successName: document.getElementById('cfSuccessName'),
+    again: document.getElementById('cfAgain'),
+    errors: {
+      name: document.getElementById('cfNameErr'),
+      email: document.getElementById('cfEmailErr'),
+      reason: document.getElementById('cfReasonErr'),
+      message: document.getElementById('cfMessageErr'),
+      consent: document.getElementById('cfConsentErr'),
+    },
+  };
+
+  // Returns { fieldName: 'error message' } — empty object means valid
+  function validate(f) {
+    const e = {};
+    if (!f.name.trim()) e.name = 'Name is required';
+    else if (f.name.trim().length < 2) e.name = 'Name must be at least 2 characters';
+
+    if (!f.email.trim()) e.email = 'Email is required';
+    else if (!EMAIL_RE.test(f.email.trim())) e.email = 'Enter a valid email address';
+
+    if (!f.reason) e.reason = 'Please choose a reason';
+
+    if (!f.message.trim()) e.message = 'Message is required';
+    else if (f.message.trim().length < 10) e.message = 'Message must be at least 10 characters';
+
+    if (!f.consent) e.consent = 'Please tick this box so I can reply';
+    return e;
+  }
+
+  // Bonus pattern: submit disabled while any required field is empty
+  function requiredEmpty(f) {
+    return REQUIRED.some((key) => (typeof f[key] === 'string' ? !f[key].trim() : !f[key]));
+  }
+
+  // One handler for ALL inputs, routed by e.target.name
+  function handleChange(e) {
+    const { name, type, value, checked } = e.target;
+    if (!name) return;
+    let newValue = type === 'checkbox' ? checked : value;
+    if (name === 'message') {
+      newValue = value.slice(0, MAX_MESSAGE);   // hard cap, like .slice() in the textarea exercise
+      if (newValue !== value) e.target.value = newValue;
+    }
+    form = { ...form, [name]: newValue };       // computed property name
+    touched = { ...touched, [name]: true };
+    render();
+  }
+
+  // Redraw everything that depends on state
+  function render(showAll = false) {
+    const errors = validate(form);
+
+    Object.entries(el.errors).forEach(([field, node]) => {
+      const msg = (showAll || touched[field]) ? (errors[field] || '') : '';
+      node.textContent = msg;
+      formEl.querySelectorAll(`[name="${field}"]`).forEach((input) => {
+        input.classList.toggle('invalid', Boolean(msg));
+        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      });
+    });
+
+    const remaining = MAX_MESSAGE - form.message.length;
+    el.count.textContent = `${form.message.length} / ${MAX_MESSAGE}`;
+    el.count.classList.toggle('near-limit', remaining < 50);
+
+    const disabled = requiredEmpty(form);
+    el.submit.disabled = disabled;
+    el.hint.hidden = !disabled;
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();                          // stop the page reloading
+    const errors = validate(form);
+    if (Object.keys(errors).length > 0) {
+      render(true);                              // show every error at once
+      const firstBad = formEl.querySelector('.invalid');
+      if (firstBad) firstBad.focus();
+      return;
+    }
+
+    const subject = `[Portfolio] ${form.reason} — ${form.name.trim()}`;
+    const body = [
+      form.message.trim(),
+      '',
+      '---',
+      `From: ${form.name.trim()} <${form.email.trim()}>`,
+      `Reason: ${form.reason}`,
+      form.source ? `Found you via: ${form.source}` : '',
+    ].filter(Boolean).join('\n');
+    window.location.href =
+      `mailto:${TO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    // Thank-you message with their name, then reset the form
+    el.successName.textContent = form.name.trim();
+    formEl.hidden = true;
+    el.success.hidden = false;
+    formEl.reset();
+    form = { ...INITIAL };
+    touched = {};
+    render();
+  }
+
+  formEl.addEventListener('input', handleChange);
+  formEl.addEventListener('change', handleChange);   // radios, checkbox and select
+  formEl.addEventListener('submit', handleSubmit);
+  el.again.addEventListener('click', () => {
+    el.success.hidden = true;
+    formEl.hidden = false;
+    formEl.querySelector('[name="name"]').focus();
+  });
+
+  render();
 }

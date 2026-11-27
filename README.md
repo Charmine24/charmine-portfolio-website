@@ -19,6 +19,8 @@ build step.
   community outreach
 - A responsive interface with project and event details, image galleries, and
   accessible keyboard interactions
+- A validated contact form with field-level errors, a live character count,
+  and a submit button that stays disabled until required fields are filled
 
 ## Built with
 

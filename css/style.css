@@ -8,6 +8,7 @@
    4. Navigation           9. Contact & footer
    5. Hero (whoami)       10. Responsive
                           11. Detail modal
+                          12. Contact form
    ========================================================================== */
 
 :root{
@@ -220,3 +221,46 @@ body.modal-open{overflow:hidden}
   .modal{width:96vw}
   .modal-gallery{grid-template-columns:1fr}
 }
+
+/* ==========================================================================
+   12. Contact form
+   ========================================================================== */
+.contact-or{margin-top:46px}
+.contact-form-wrap{max-width:620px;margin:0 auto;text-align:left}
+.contact-form,.cf-success{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.contact-form{display:grid;gap:18px;padding:0 24px 24px}
+.contact-form[hidden],.cf-success[hidden],.cf-hint[hidden]{display:none}
+.cf-titlebar{margin:0 -24px;height:30px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);
+  background:radial-gradient(circle at 16px 15px,#ff5f57 4px,transparent 5px),radial-gradient(circle at 30px 15px,#febc2e 4px,transparent 5px),radial-gradient(circle at 44px 15px,#28c840 4px,transparent 5px),#0d1410}
+.cf-titlebar span{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted)}
+.cf-field{display:grid;gap:6px;border:none}
+.cf-field:not(.cf-radios) > label,.cf-field legend{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--green)}
+.cf-field:not(.cf-radios) > label::before,.cf-field legend::before{content:"$ ";color:var(--green-dim)}
+.req{color:#ff6b81}
+.contact-form input[type=text],.contact-form input[type=email],.contact-form select,.contact-form textarea{
+  width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;padding:10px 12px;transition:border-color .2s,box-shadow .2s}
+.contact-form textarea{resize:vertical;min-height:120px}
+.contact-form select{appearance:auto}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(57,255,136,.15)}
+.contact-form .invalid{border-color:#ff6b81!important;box-shadow:0 0 0 3px rgba(255,107,129,.12)}
+.cf-radios{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0}
+.cf-radios legend{margin-bottom:6px;width:100%}
+.cf-radios label,.cf-check{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--text);cursor:pointer}
+.cf-radios .cf-error{width:100%}
+.contact-form input[type=radio],.contact-form input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;cursor:pointer}
+.cf-check{align-items:flex-start;line-height:1.4}
+.cf-check input{margin-top:2px;flex:0 0 auto}
+.cf-meta{display:flex;justify-content:space-between;gap:12px}
+.cf-error{color:#ff6b81;font-size:.8rem;min-height:0}
+.cf-error:empty{display:none}
+.cf-count{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted)}
+.cf-count.near-limit{color:#ff6b81}
+.cf-submit{background:none;cursor:pointer;font-size:.95rem;justify-self:start}
+.cf-submit:disabled{border-color:var(--line);color:var(--muted);cursor:not-allowed;background:none}
+.cf-hint{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);margin-top:-8px}
+.cf-success{padding:28px 24px;text-align:center}
+.cf-success-prompt{font-family:'JetBrains Mono',monospace;color:var(--green-dim);font-size:.85rem;margin-bottom:8px}
+.cf-success h3{color:var(--green);font-size:1.3rem;margin-bottom:10px}
+.cf-success p{color:var(--muted);margin-bottom:18px}
+.cf-success .btn{background:none;cursor:pointer}
+@media (max-width:480px){ .contact-form{padding:0 16px 18px} .cf-titlebar{margin:0 -16px} }

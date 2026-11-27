@@ -237,6 +237,73 @@
         <div><small>Mail</small>yangkaijing2408@gmail.com</div>
       </a>
     </div>
+
+    <!-- Contact form (week 13: controlled inputs + validation, handled in js/main.js §7) -->
+    <h5 class="reveal contact-or">…or send me a message:</h5>
+    <div class="contact-form-wrap reveal">
+      <form class="contact-form" id="contactForm" novalidate>
+        <div class="cf-titlebar" aria-hidden="true"><span>~/contact/send_message.sh</span></div>
+
+        <div class="cf-field">
+          <label for="cfName">name <span class="req">*</span></label>
+          <input id="cfName" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="cfNameErr">
+          <p class="cf-error" id="cfNameErr" aria-live="polite"></p>
+        </div>
+
+        <div class="cf-field">
+          <label for="cfEmail">email <span class="req">*</span></label>
+          <input id="cfEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="cfEmailErr">
+          <p class="cf-error" id="cfEmailErr" aria-live="polite"></p>
+        </div>
+
+        <fieldset class="cf-field cf-radios">
+          <legend>reason <span class="req">*</span></legend>
+          <label><input type="radio" name="reason" value="Internship / job opportunity"> Internship / job</label>
+          <label><input type="radio" name="reason" value="Project collaboration"> Collaboration</label>
+          <label><input type="radio" name="reason" value="Event or speaking invite"> Event invite</label>
+          <label><input type="radio" name="reason" value="Just saying hi"> Just saying hi</label>
+          <p class="cf-error" id="cfReasonErr" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="cf-field">
+          <label for="cfSource">how did you find me?</label>
+          <select id="cfSource" name="source">
+            <option value="">— Select (optional) —</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Nanyang Polytechnic">Nanyang Polytechnic</option>
+            <option value="A CTF or cybersecurity event">A CTF or cybersecurity event</option>
+            <option value="GitHub">GitHub</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="cf-field">
+          <label for="cfMessage">message <span class="req">*</span></label>
+          <textarea id="cfMessage" name="message" rows="5" placeholder="What would you like to talk about?" aria-describedby="cfMessageErr cfCount"></textarea>
+          <div class="cf-meta">
+            <p class="cf-error" id="cfMessageErr" aria-live="polite"></p>
+            <span class="cf-count" id="cfCount">0 / 500</span>
+          </div>
+        </div>
+
+        <label class="cf-check">
+          <input type="checkbox" name="consent">
+          I agree that Charmine may reply to me at this email address. <span class="req">*</span>
+        </label>
+        <p class="cf-error" id="cfConsentErr" aria-live="polite"></p>
+
+        <button class="btn cf-submit" id="cfSubmit" type="submit" disabled>./send_message</button>
+        <p class="cf-hint" id="cfHint">Fill in all required (*) fields to enable sending.</p>
+      </form>
+
+      <!-- Shown after a successful submit -->
+      <div class="cf-success" id="cfSuccess" hidden role="status">
+        <p class="cf-success-prompt">root@charmine : ~# echo $STATUS</p>
+        <h3>Thank you, <span id="cfSuccessName"></span>! ✅</h3>
+        <p>Your email app should have opened with your message ready to send. I'll get back to you soon.</p>
+        <button class="btn" id="cfAgain" type="button">./send_another</button>
+      </div>
+    </div>
   </div>
 </section>
 
