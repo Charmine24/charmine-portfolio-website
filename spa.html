@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Charmine Yang — Cybersecurity & Digital Forensics student at Nanyang Polytechnic. Portfolio rebuilt as a React single-page app with React Router v6.">
+<meta name="author" content="Charmine Yang">
+<title>root@charmine:~ | Charmine Yang</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/spa.css">
+</head>
+<body>
+<!--
+  React Router version of the portfolio (Week 13 homework).
+  Pages:  #/  #/about  #/projects  #/projects/:id  #/contact  (anything else = 404)
+  Code:   src/  (data.js, Layout.jsx, pages/*.jsx, App.jsx, main.jsx)
+  The original one-page site is still index.html.
+-->
+<div id="root">
+  <p class="boot" id="boot"><strong>root@charmine:~$</strong> loading portfolio…</p>
+</div>
+
+<script>
+  // The .jsx files are fetched by Babel, which browsers block on file:// pages
+  if (location.protocol === 'file:') {
+    document.getElementById('boot').innerHTML =
+      '<strong>root@charmine:~$</strong> This page needs a local web server.<br>' +
+      'Run <code>python -m http.server 8000</code> in this folder, then open ' +
+      '<code>http://localhost:8000/spa.html</code> (or use VS Code Live Server).';
+  }
+</script>
+
+<!-- Libraries: React 18, React Router v6 (UMD builds) and Babel to compile JSX in the browser -->
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/@remix-run/router@1.19.2/dist/router.umd.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/react-router@6.26.2/dist/umd/react-router.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/react-router-dom@6.26.2/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js" crossorigin></script>
+
+<!-- Data (kept separate from the components) and the import stand-ins -->
+<script src="src/data.js"></script>
+<script src="src/imports.js"></script>
+
+<!-- Components, pages, routes and entry point (JSX) -->
+<script type="text/babel" data-presets="react" src="src/components/SafeImage.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/PathBar.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/Layout.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/pages/Home.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/pages/About.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/pages/Projects.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/pages/ProjectDetail.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/pages/Contact.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/pages/NotFound.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/App.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/main.jsx"></script>
+</body>
+</html>
