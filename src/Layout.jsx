@@ -2,6 +2,7 @@
 // to the link of the current page; <Outlet /> is where the page renders.
 function Layout() {
   const { pathname } = useLocation();
+  const server = useServerStatus();
 
   // Start each new page at the top (like a normal page load)
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -25,7 +26,35 @@ function Layout() {
         <Outlet />
       </main>
 
-      <footer>&lt;/&gt; with ❤️ by {profile.name} © 2026</footer>
+      <footer>
+        &lt;/&gt; with ❤️ by {profile.name} © 2026
+        {server && (
+          <span className="server-status" title="This page is being served by server.js">
+            <span className="dot" aria-hidden="true"></span> served by Node.js {server.node} · up {formatUptime(server.uptimeSeconds)}
+          </span>
+        )}
+      </footer>
     </>
   );
+}
+
+// Week 14: ask the Node.js server (server.js) for its status once.
+// On GitHub Pages there is no /api, so this stays null and nothing is shown.
+function useServerStatus() {
+  const [status, setStatus] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('api/health', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (data && data.status === 'ok') setStatus(data); })
+      .catch(() => {});                       // no server: keep the footer as it was
+    return () => controller.abort();
+  }, []);
+  return status;
+}
+
+function formatUptime(seconds) {
+  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
 }

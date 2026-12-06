@@ -65,3 +65,7 @@ a.item{color:var(--text)}
 .nf-back{background:none;cursor:pointer}
 
 @media (max-width:480px){ .pathbar-prompt{display:none} .pathbar{padding:0 12px 10px} }
+
+/* Week 14: footer badge, only shown when the page is served by server.js */
+footer .server-status{display:block;margin-top:8px;font-size:.78rem;color:var(--muted)}
+footer .server-status .dot{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);vertical-align:1px}

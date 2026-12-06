@@ -16,6 +16,8 @@
   Pages:  #/  #/about  #/projects  #/projects/:id  #/contact  (anything else = 404)
   Code:   src/  (data.js, Layout.jsx, pages/*.jsx, App.jsx, main.jsx)
   The original one-page site is still index.html.
+  Week 14: "npm start" serves both with server.js (Node.js), which also adds
+  a JSON API (/api/...) used by the Contact form and the footer status.
 -->
 <div id="root">
   <p class="boot" id="boot"><strong>root@charmine:~$</strong> loading portfolio…</p>
@@ -26,8 +28,8 @@
   if (location.protocol === 'file:') {
     document.getElementById('boot').innerHTML =
       '<strong>root@charmine:~$</strong> This page needs a local web server.<br>' +
-      'Run <code>python -m http.server 8000</code> in this folder, then open ' +
-      '<code>http://localhost:8000/spa.html</code> (or use VS Code Live Server).';
+      'Run <code>npm install</code> then <code>npm start</code> in this folder, and open ' +
+      '<code>http://localhost:3000/spa.html</code> (or use VS Code Live Server).';
   }
 </script>
 

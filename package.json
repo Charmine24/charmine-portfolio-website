@@ -1,0 +1,20 @@
+{
+  "name": "charmine-portfolio-website",
+  "version": "1.1.0",
+  "description": "Charmine Yang's portfolio, served by a small Node.js server with a JSON API (Week 14)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node scripts/check-images.js"
+  },
+  "author": "Yang Kaijing Charmine (202699477)",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}
