@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/projects-data.js" defer></script>
+<script src="js/api.js" defer></script>
 <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -240,6 +241,8 @@
 
     <!-- Contact form (week 13: controlled inputs + validation, handled in js/main.js §7) -->
     <h5 class="reveal contact-or">…or send me a message:</h5>
+    <!-- Week 14: live status of the Node.js server that receives the form (js/main.js §8) -->
+    <p class="api-status checking reveal" id="apiStatus" role="status"><span class="api-dot" aria-hidden="true"></span><span class="api-text">checking the Node.js server…</span></p>
     <div class="contact-form-wrap reveal">
       <form class="contact-form" id="contactForm" novalidate>
         <div class="cf-titlebar" aria-hidden="true"><span>~/contact/send_message.sh</span></div>
@@ -294,13 +297,14 @@
 
         <button class="btn cf-submit" id="cfSubmit" type="submit" disabled>./send_message</button>
         <p class="cf-hint" id="cfHint">Fill in all required (*) fields to enable sending.</p>
+        <p class="cf-error" id="cfSendError" role="alert"></p>
       </form>
 
       <!-- Shown after a successful submit -->
       <div class="cf-success" id="cfSuccess" hidden role="status">
         <p class="cf-success-prompt">root@charmine : ~# echo $STATUS</p>
         <h3>Thank you, <span id="cfSuccessName"></span>! ✅</h3>
-        <p>Your email app should have opened with your message ready to send. I'll get back to you soon.</p>
+        <p id="cfSuccessText">Your message was sent. I'll get back to you soon.</p>
         <button class="btn" id="cfAgain" type="button">./send_another</button>
       </div>
     </div>

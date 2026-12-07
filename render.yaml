@@ -1,0 +1,14 @@
+# render.yaml: hosts server.js on Render (free plan) so the GitHub Pages copy
+# of the portfolio has a real Node.js server for its contact form (Week 14).
+# Render: New + -> Blueprint -> pick this repository -> Apply.
+services:
+  - type: web
+    name: charmine-portfolio-website
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://charmine24.github.io

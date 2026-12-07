@@ -2,6 +2,9 @@
 // - `form` state is the single source of truth for every field
 // - ONE handleChange updates the right field using e.target.name
 // - a valid submit logs the data to the console
+// - Week 14: it is also POSTed to the Node.js server (server.js), which saves it
+//   to data/messages.json. js/api.js points GitHub Pages at the hosted server;
+//   if no server answers, the form falls back to the "open it in your email app" link.
 const INITIAL_FORM = { name: '', email: '', reason: '', source: '', message: '', consent: false };
 const MAX_MESSAGE = 500;
 const REASONS = ['Internship / job opportunity', 'Project collaboration', 'Event or speaking invite', 'Just saying hi'];
@@ -26,6 +29,8 @@ function Contact() {
   const [touched, setTouched] = useState({});
   const [showAll, setShowAll] = useState(false);
   const [sentTo, setSentTo] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [serverError, setServerError] = useState('');
 
   const errors = validateContact(form);
   const errorFor = (field) => ((showAll || touched[field]) ? errors[field] : '');
@@ -38,14 +43,27 @@ function Contact() {
     setTouched((prev) => ({ ...prev, [name]: true }));
   }
 
-  function handleSubmit(e) {
+  // Week 14: send the message to the Node.js API (see js/api.js). Resolves to
+  // the server's reply { id, receivedAt, ... }, or null when no server answers.
+  const sendToServer = (data) => window.PortfolioApi.sendContact(data);
+
+  async function handleSubmit(e) {
     e.preventDefault();                                    // no page reload
     if (Object.keys(errors).length > 0) { setShowAll(true); return; }
     console.log('Contact form submitted:', form);          // homework requirement
-    setSentTo(form);
-    setForm(INITIAL_FORM);
-    setTouched({});
-    setShowAll(false);
+    setSending(true);
+    setServerError('');
+    try {
+      const reply = await sendToServer(form);
+      setSentTo({ ...form, reply });
+      setForm(INITIAL_FORM);
+      setTouched({});
+      setShowAll(false);
+    } catch (err) {
+      setServerError(err.message);
+    } finally {
+      setSending(false);
+    }
   }
 
   const mailto = sentTo
@@ -75,7 +93,9 @@ function Contact() {
             <div className="cf-success" role="status">
               <p className="cf-success-prompt">root@charmine : ~# echo $STATUS</p>
               <h3>Thank you, {sentTo.name.trim()}! ✅</h3>
-              <p>Your message was logged to the browser console. To send it to my inbox, <a href={mailto}>open it in your email app</a>.</p>
+              {sentTo.reply
+                ? <p>The Node.js server ({sentTo.reply.node}) saved your message as #{sentTo.reply.id} at {new Date(sentTo.reply.receivedAt).toLocaleString()}. I'll reply to {sentTo.email.trim()} soon. <a href={window.PortfolioApi.url('messages')} target="_blank" rel="noopener">See it in /api/messages</a></p>
+                : <p>Your message was logged to the browser console. To send it to my inbox, <a href={mailto}>open it in your email app</a>.</p>}
               <button className="btn" type="button" onClick={() => setSentTo(null)}>./send_another</button>
             </div>
           ) : (
@@ -130,8 +150,9 @@ function Contact() {
               </label>
               <p className="cf-error" aria-live="polite">{errorFor('consent')}</p>
 
-              <button className="btn cf-submit" type="submit" disabled={requiredEmpty}>./send_message</button>
+              <button className="btn cf-submit" type="submit" disabled={requiredEmpty || sending}>{sending ? './sending… (the server may take a minute to wake up)' : './send_message'}</button>
               {requiredEmpty && <p className="cf-hint">Fill in all required (*) fields to enable sending.</p>}
+              {serverError && <p className="cf-error" role="alert">{serverError}</p>}
             </form>
           )}
         </div>

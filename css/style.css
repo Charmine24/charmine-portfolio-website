@@ -264,3 +264,11 @@ body.modal-open{overflow:hidden}
 .cf-success p{color:var(--muted);margin-bottom:18px}
 .cf-success .btn{background:none;cursor:pointer}
 @media (max-width:480px){ .contact-form{padding:0 16px 18px} .cf-titlebar{margin:0 -16px} }
+
+/* Week 14: Node.js server status above the contact form (js/main.js §8) */
+.api-status{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 14px;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--muted);text-align:center}
+.api-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#6b7280}
+.api-status.checking .api-dot{background:#eab308;animation:blink 1s step-end infinite}
+.api-status.online .api-dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.api-status.online{color:var(--text)}
+.cf-success a{color:var(--accent);text-decoration:underline}

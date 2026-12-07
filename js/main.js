@@ -10,7 +10,9 @@
    6. Detail modal         – pop-up with image gallery + text for each card,
                              content comes from js/projects-data.js
    7. Contact form         – controlled-form pattern: one state object,
-                             one change handler, validation, live char count
+                             one change handler, validation, live char count;
+                             sends the message to the Node.js server (Week 14)
+   8. Server status        – asks the Node.js server for /api/health (Week 14)
    ========================================================================== */
 
 'use strict';
@@ -23,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTimelineProgress();
   initDetailModal();
   initContactForm();
+  initServerStatus();
 });
 
 
@@ -387,8 +390,11 @@ function initDetailModal() {
    - checkboxes use e.target.checked, everything else e.target.value
    - errors are stored in an object keyed by field name
    - render() redraws errors, char count and the button from that state
-   This is a static site with no server, so a valid submit opens the
-   visitor's email app with the message pre-filled (mailto:).
+   Week 14: a valid submit is POSTed as JSON to the Node.js server
+   (server.js, POST /api/contact), which checks it again and saves it to
+   data/messages.json. The reply (message number and time) is shown.
+   If no server answers, it falls back to opening the visitor's email app
+   with the message pre-filled (mailto:), as before.
    -------------------------------------------------------------------------- */
 function initContactForm() {
   const formEl = document.getElementById('contactForm');
@@ -410,6 +416,8 @@ function initContactForm() {
     message: document.getElementById('cfMessage'),
     success: document.getElementById('cfSuccess'),
     successName: document.getElementById('cfSuccessName'),
+    successText: document.getElementById('cfSuccessText'),
+    sendError: document.getElementById('cfSendError'),
     again: document.getElementById('cfAgain'),
     errors: {
       name: document.getElementById('cfNameErr'),
@@ -479,7 +487,7 @@ function initContactForm() {
     el.hint.hidden = !disabled;
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();                          // stop the page reloading
     const errors = validate(form);
     if (Object.keys(errors).length > 0) {
@@ -489,6 +497,39 @@ function initContactForm() {
       return;
     }
 
+    // 1. Try the Node.js server first
+    const label = el.submit.textContent;
+    el.submit.disabled = true;
+    el.submit.textContent = './sending…';
+    el.sendError.textContent = '';
+    // The free hosted server sleeps when idle; say so if it takes a while
+    const slow = setTimeout(() => { el.submit.textContent = './waking the Node.js server… (up to a minute)'; }, 3500);
+    let reply = null;
+    try {
+      reply = window.PortfolioApi ? await window.PortfolioApi.sendContact(form) : null;
+    } catch (err) {
+      el.sendError.textContent = `The server said: ${err.message}`;   // 400 from server-side validation
+      return;
+    } finally {
+      clearTimeout(slow);
+      el.submit.textContent = label;
+      render();
+    }
+
+    el.successName.textContent = form.name.trim();
+    if (reply) {
+      const at = new Date(reply.receivedAt).toLocaleString();
+      el.successText.innerHTML = '';
+      el.successText.append(
+        `The Node.js server (${reply.node}) saved your message as #${reply.id} at ${at} in ${reply.savedTo}. I'll reply to ${form.email.trim()} soon. `,
+        Object.assign(document.createElement('a'), { href: window.PortfolioApi.url('messages'), target: '_blank', rel: 'noopener', textContent: 'See it in /api/messages' })
+      );
+      showSuccess();
+      return;
+    }
+
+    // 2. No server answered: open the visitor's email app instead
+    el.successText.textContent = "The Node.js server could not be reached, so your email app should have opened with your message ready to send. I'll get back to you soon.";
     const subject = `[Portfolio] ${form.reason} — ${form.name.trim()}`;
     const body = [
       form.message.trim(),
@@ -500,15 +541,18 @@ function initContactForm() {
     ].filter(Boolean).join('\n');
     window.location.href =
       `mailto:${TO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    showSuccess();
+  }
 
-    // Thank-you message with their name, then reset the form
-    el.successName.textContent = form.name.trim();
+  // Thank-you message, then reset the form
+  function showSuccess() {
     formEl.hidden = true;
     el.success.hidden = false;
     formEl.reset();
     form = { ...INITIAL };
     touched = {};
     render();
+    refreshServerStatus();                     // the saved-message count went up
   }
 
   formEl.addEventListener('input', handleChange);
@@ -521,4 +565,31 @@ function initContactForm() {
   });
 
   render();
+}
+
+
+/* --------------------------------------------------------------------------
+   8. Server status (Week 14)
+   Asks the Node.js server for GET /api/health and shows the answer above the
+   contact form: Node version, uptime and how many messages it has saved.
+   -------------------------------------------------------------------------- */
+let refreshServerStatus = () => {};
+
+function initServerStatus() {
+  const badge = document.getElementById('apiStatus');
+  if (!badge || !window.PortfolioApi) return;
+  const text = badge.querySelector('.api-text');
+
+  refreshServerStatus = async (timeoutMs = 75000) => {
+    const data = await window.PortfolioApi.health(timeoutMs);
+    badge.classList.toggle('online', Boolean(data));
+    badge.classList.remove('checking');
+    if (data) {
+      text.textContent = `Node.js server online · ${data.node} · up ${window.PortfolioApi.formatUptime(data.uptimeSeconds)} · ${data.messagesSaved} message${data.messagesSaved === 1 ? '' : 's'} saved`;
+    } else {
+      text.textContent = 'Node.js server offline: the form will open your email app instead';
+    }
+  };
+  text.textContent = 'checking the Node.js server… (it may take a minute to wake up)';
+  refreshServerStatus();
 }
