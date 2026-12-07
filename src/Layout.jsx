@@ -39,7 +39,6 @@ function Layout() {
 }
 
 // Week 14: ask the Node.js server (server.js) for its status once.
-<<<<<<< HEAD
 // js/api.js decides where the server is: the same site when server.js serves
 // it, or the hosted copy when the page is on GitHub Pages.
 // If no server answers, this stays null and the footer looks as before.
@@ -49,28 +48,8 @@ function useServerStatus() {
     let active = true;                        // ignore a late answer after unmount
     window.PortfolioApi.health().then((data) => { if (active && data) setStatus(data); });
     return () => { active = false; };
-=======
-// On GitHub Pages there is no /api, so this stays null and nothing is shown.
-function useServerStatus() {
-  const [status, setStatus] = useState(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('api/health', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (data && data.status === 'ok') setStatus(data); })
-      .catch(() => {});                       // no server: keep the footer as it was
-    return () => controller.abort();
->>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
   }, []);
   return status;
 }
 
-<<<<<<< HEAD
 const formatUptime = (seconds) => window.PortfolioApi.formatUptime(seconds);
-=======
-function formatUptime(seconds) {
-  if (seconds < 60) return `${seconds}s`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
-  return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
-}
->>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
