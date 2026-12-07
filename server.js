@@ -12,9 +12,13 @@
 //        GET  /api/projects       every project/event   (?type=project|contributed|attended)
 //        GET  /api/projects/:id   one project/event, or 404
 //        POST /api/contact        saves a contact-form message to data/messages.json
+<<<<<<< HEAD
 //        GET  /api/messages       the saved messages (id, name, reason, time only: no emails)
 // GitHub Pages cannot run Node.js, so the copy of this server hosted on Render
 // (render.yaml) answers the API for the GitHub Pages site too. CORS below allows it.
+=======
+// GitHub Pages cannot run Node.js, so there the site works exactly as before.
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
 require('dotenv').config({ quiet: true }); // load .env first, before reading process.env
 
 const http = require('http');
@@ -26,9 +30,12 @@ const { ROOT, loadSiteData } = require('./lib/site-data');
 const PORT = Number(process.env.PORT) || 3000;
 const MESSAGES_FILE = path.join(ROOT, 'data', 'messages.json');
 const MAX_BODY = 10 * 1024; // 10 KB is plenty for a contact message
+<<<<<<< HEAD
 // Websites on other origins that may call the API (the GitHub Pages copy of the site)
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://charmine24.github.io')
   .split(',').map((o) => o.trim()).filter(Boolean);
+=======
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -45,6 +52,7 @@ const MIME = {
 };
 
 // Files and folders the browser must never get
+<<<<<<< HEAD
 const PRIVATE = /^(\.|node_modules$|data$|lib$|scripts$|server\.js$|render\.yaml$|package(-lock)?\.json$)/;
 
 // ---------------------------------------------------------------- helpers
@@ -57,6 +65,11 @@ function setCors(req, res) {
   }
 }
 
+=======
+const PRIVATE = /^(\.|node_modules$|data$|lib$|scripts$|server\.js$|package(-lock)?\.json$)/;
+
+// ---------------------------------------------------------------- helpers
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
 // Every response goes through one of these, so the status is set exactly once
 function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': MIME['.json'], 'X-Content-Type-Options': 'nosniff' });
@@ -108,6 +121,7 @@ function validateContact(f) {
   return errors;
 }
 
+<<<<<<< HEAD
 // Read data/messages.json (an array); no file yet means no messages
 async function readMessages() {
   try {
@@ -122,6 +136,17 @@ async function readMessages() {
 async function saveMessage(entry) {
   await fsp.mkdir(path.dirname(MESSAGES_FILE), { recursive: true });
   const messages = await readMessages();
+=======
+// Append one message to data/messages.json (an array), creating the file if needed
+async function saveMessage(entry) {
+  await fsp.mkdir(path.dirname(MESSAGES_FILE), { recursive: true });
+  let messages = [];
+  try {
+    messages = JSON.parse(await fsp.readFile(MESSAGES_FILE, 'utf8'));
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err; // no file yet is fine; anything else is a real error
+  }
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
   const saved = { id: messages.length + 1, receivedAt: new Date().toISOString(), ...entry };
   messages.push(saved);
   await fsp.writeFile(MESSAGES_FILE, JSON.stringify(messages, null, 2) + '\n', 'utf8');
@@ -131,6 +156,7 @@ async function saveMessage(entry) {
 // ---------------------------------------------------------------- API routes
 async function handleApi(req, res, pathname, query) {
   if (req.method === 'GET' && pathname === '/api/health') {
+<<<<<<< HEAD
     const messages = await readMessages();
     return sendJson(res, 200, { status: 'ok', node: process.version, uptimeSeconds: Math.round(process.uptime()), messagesSaved: messages.length });
   }
@@ -142,6 +168,9 @@ async function handleApi(req, res, pathname, query) {
       count: messages.length,
       messages: messages.map(({ id, name, reason, receivedAt, message }) => ({ id, name, reason, receivedAt, messageLength: message.length }))
     });
+=======
+    return sendJson(res, 200, { status: 'ok', node: process.version, uptimeSeconds: Math.round(process.uptime()) });
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
   }
 
   if (req.method === 'GET' && pathname === '/api/profile') {
@@ -179,7 +208,11 @@ async function handleApi(req, res, pathname, query) {
       message: body.message.trim()
     });
     console.log(`New message #${saved.id} from ${saved.name}`);
+<<<<<<< HEAD
     return sendJson(res, 201, { ok: true, id: saved.id, receivedAt: saved.receivedAt, savedTo: 'data/messages.json', node: process.version });
+=======
+    return sendJson(res, 201, { ok: true, id: saved.id });
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
   }
 
   return sendJson(res, 404, { error: 'Unknown API route' });
@@ -227,6 +260,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   console.log(new Date().toLocaleTimeString(), req.method, url.pathname);
   try {
+<<<<<<< HEAD
     if (url.pathname.startsWith('/api/')) {
       setCors(req, res);
       if (req.method === 'OPTIONS') {
@@ -238,6 +272,10 @@ const server = http.createServer(async (req, res) => {
     } else {
       await serveFile(req, res, url.pathname);
     }
+=======
+    if (url.pathname.startsWith('/api/')) await handleApi(req, res, url.pathname, url.searchParams);
+    else await serveFile(req, res, url.pathname);
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
   } catch (err) {
     // One bad request must never crash the whole server
     console.error('Error:', err.message);

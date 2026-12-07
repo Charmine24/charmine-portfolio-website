@@ -3,8 +3,13 @@
 // - ONE handleChange updates the right field using e.target.name
 // - a valid submit logs the data to the console
 // - Week 14: it is also POSTed to the Node.js server (server.js), which saves it
+<<<<<<< HEAD
 //   to data/messages.json. js/api.js points GitHub Pages at the hosted server;
 //   if no server answers, the form falls back to the "open it in your email app" link.
+=======
+//   to data/messages.json. On GitHub Pages there is no server, so the form
+//   falls back to the "open it in your email app" link, as before.
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
 const INITIAL_FORM = { name: '', email: '', reason: '', source: '', message: '', consent: false };
 const MAX_MESSAGE = 500;
 const REASONS = ['Internship / job opportunity', 'Project collaboration', 'Event or speaking invite', 'Just saying hi'];
@@ -43,9 +48,32 @@ function Contact() {
     setTouched((prev) => ({ ...prev, [name]: true }));
   }
 
+<<<<<<< HEAD
   // Week 14: send the message to the Node.js API (see js/api.js). Resolves to
   // the server's reply { id, receivedAt, ... }, or null when no server answers.
   const sendToServer = (data) => window.PortfolioApi.sendContact(data);
+=======
+  // Week 14: send the message to the Node.js API. Resolves to the saved id,
+  // or null when there is no server (static hosting such as GitHub Pages).
+  async function sendToServer(data) {
+    let res;
+    try {
+      res = await fetch('api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch {
+      return null;                                         // offline / no server
+    }
+    if (res.status === 201) return (await res.json()).id;
+    if (res.status === 400) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(Object.values(body.errors || {})[0] || body.error || 'The server rejected the message');
+    }
+    return null;                                           // 404/405 = static host, no API
+  }
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
 
   async function handleSubmit(e) {
     e.preventDefault();                                    // no page reload
@@ -54,8 +82,13 @@ function Contact() {
     setSending(true);
     setServerError('');
     try {
+<<<<<<< HEAD
       const reply = await sendToServer(form);
       setSentTo({ ...form, reply });
+=======
+      const savedId = await sendToServer(form);
+      setSentTo({ ...form, savedId });
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
       setForm(INITIAL_FORM);
       setTouched({});
       setShowAll(false);
@@ -93,8 +126,13 @@ function Contact() {
             <div className="cf-success" role="status">
               <p className="cf-success-prompt">root@charmine : ~# echo $STATUS</p>
               <h3>Thank you, {sentTo.name.trim()}! ✅</h3>
+<<<<<<< HEAD
               {sentTo.reply
                 ? <p>The Node.js server ({sentTo.reply.node}) saved your message as #{sentTo.reply.id} at {new Date(sentTo.reply.receivedAt).toLocaleString()}. I'll reply to {sentTo.email.trim()} soon. <a href={window.PortfolioApi.url('messages')} target="_blank" rel="noopener">See it in /api/messages</a></p>
+=======
+              {sentTo.savedId
+                ? <p>The Node.js server saved your message (#{sentTo.savedId}). I'll reply to {sentTo.email.trim()} soon.</p>
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
                 : <p>Your message was logged to the browser console. To send it to my inbox, <a href={mailto}>open it in your email app</a>.</p>}
               <button className="btn" type="button" onClick={() => setSentTo(null)}>./send_another</button>
             </div>
@@ -150,7 +188,11 @@ function Contact() {
               </label>
               <p className="cf-error" aria-live="polite">{errorFor('consent')}</p>
 
+<<<<<<< HEAD
               <button className="btn cf-submit" type="submit" disabled={requiredEmpty || sending}>{sending ? './sending… (the server may take a minute to wake up)' : './send_message'}</button>
+=======
+              <button className="btn cf-submit" type="submit" disabled={requiredEmpty || sending}>{sending ? './sending…' : './send_message'}</button>
+>>>>>>> 774a40979a1699d9dd6563d4c63f2faa926de8d4
               {requiredEmpty && <p className="cf-hint">Fill in all required (*) fields to enable sending.</p>}
               {serverError && <p className="cf-error" role="alert">{serverError}</p>}
             </form>
